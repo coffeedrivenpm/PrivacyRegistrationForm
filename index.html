@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consent Event Registration Form | Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens use PDS names. Values are approximated from the supplied screenshots, not pulled from the live PDS token CSS. */
+:root{
+  --font-family-body:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-family-title:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-weight-regular:400; --font-weight-medium:500; --font-weight-semibold:600;
+
+  --color-primary-50:#e7f0ee; --color-primary-500:#3f6962; --color-primary-600:#335650;
+  --color-secondary-50:#ecebfb; --color-secondary-500:#3d36c8; --color-secondary-600:#2f29a3;
+  --color-neutrals-0:#ffffff; --color-neutrals-50:#f7f8fa; --color-neutrals-100:#f0f2f5; --color-neutrals-200:#e3e6ec;
+  --color-neutrals-300:#c7ccd7; --color-neutrals-500:#7a8092; --color-neutrals-600:#5a6072; --color-neutrals-900:#252a36;
+  --color-error-50:#fdecee; --color-error-500:#c42339;
+  --color-success-50:#e8f5ee; --color-success-500:#1f7a4d;
+
+  --spacing-xs:4px; --spacing-sm:8px; --spacing-md:16px; --spacing-lg:24px; --spacing-xl:32px; --spacing-2xl:48px;
+  --borderRadius-sm:4px; --borderRadius-md:8px; --borderRadius-lg:12px; --borderRadius-rounded:999px;
+  --shadow-1:0 1px 2px rgba(20,24,40,.08); --shadow-3:0 6px 18px rgba(20,24,40,.14); --shadow-5:0 18px 48px rgba(20,24,40,.28);
+}
+*{box-sizing:border-box}
+html{font-size:14px}
+body{margin:0;font-family:var(--font-family-body);color:var(--color-neutrals-900);background:var(--color-neutrals-50);line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,h4,p,ul{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--color-secondary-500);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.link{color:var(--color-secondary-500);font-weight:var(--font-weight-medium);text-decoration:underline;text-underline-offset:2px}
+.link:hover{color:var(--color-secondary-600)}
+
+/* Buttons (PDS Button: Primary, Secondary, TextButton) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border-radius:var(--borderRadius-rounded);font-weight:var(--font-weight-medium);cursor:pointer;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+.btn-primary{background:var(--color-primary-500);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--color-primary-600)}
+.btn-secondary{background:#fff;border-color:var(--color-primary-500);color:var(--color-primary-500)}
+.btn-secondary:hover:not(:disabled){background:var(--color-primary-50)}
+.btn-indigo{background:var(--color-secondary-500);color:#fff;height:44px;padding:0 28px}
+.btn-indigo:hover{background:var(--color-secondary-600)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-text{background:none;border:0;color:var(--color-secondary-500);font-weight:var(--font-weight-medium);cursor:pointer;padding:4px 0;display:inline-flex;align-items:center;gap:4px}
+.btn-text:hover{text-decoration:underline}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Prototype bar (not part of the product UI) */
+#protobar{position:sticky;top:0;z-index:50;height:52px;background:#1d2130;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px}
+#protobar .ttl{font-weight:var(--font-weight-medium);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#protobar .ttl small{font-weight:300;opacity:.75;margin-left:8px}
+.protoright{display:flex;align-items:center;gap:16px}
+.seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:var(--borderRadius-rounded);padding:3px}
+.seg button{border:0;background:none;color:#fff;padding:6px 16px;border-radius:var(--borderRadius-rounded);cursor:pointer;font-weight:var(--font-weight-medium);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:#1d2130}
+.seg button:focus-visible{outline-color:#fff}
+#fillBtn{white-space:nowrap;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:var(--borderRadius-rounded);padding:5px 14px;cursor:pointer}
+#fillBtn:hover{background:rgba(255,255,255,.12)}
+
+/* Recruiter shell */
+#recruiter{display:grid;grid-template-columns:60px 252px minmax(0,1fr);grid-template-rows:62px 1fr;min-height:calc(100vh - 52px);background:var(--color-neutrals-50)}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:#fff;border-bottom:1px solid var(--color-neutrals-200);padding:0 20px 0 14px}
+.logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.logo .mark{width:30px;height:30px;border-radius:50%;background:#14161f;color:#fff;display:grid;place-items:center;font-size:17px}
+.tenant{font-weight:var(--font-weight-medium);margin-left:20px;width:150px}
+.search{flex:0 1 536px;margin:0 auto;display:flex;align-items:center;gap:8px;border:1px solid var(--color-neutrals-300);border-radius:var(--borderRadius-md);padding:0 12px;height:36px;color:var(--color-neutrals-600);background:#fff}
+.tricons{display:flex;align-items:center;gap:18px;color:var(--color-neutrals-600)}
+.tricons .round{width:32px;height:32px;border:1px solid var(--color-neutrals-300);border-radius:50%;display:grid;place-items:center}
+.bell{position:relative;display:inline-flex}
+.bell b{position:absolute;top:-8px;right:-8px;background:var(--color-error-500);color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center;font-weight:600}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--color-secondary-50);color:var(--color-secondary-600);display:grid;place-items:center;font-size:11px;font-weight:600}
+.rail{background:#fff;border-right:1px solid var(--color-neutrals-200);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px}
+.rail span{width:40px;height:40px;display:grid;place-items:center;color:var(--color-neutrals-600);border-radius:var(--borderRadius-md)}
+.rail span.on{background:var(--color-secondary-50);color:var(--color-secondary-600)}
+.snav{background:var(--color-neutrals-50);border-right:1px solid var(--color-neutrals-200);padding:20px 8px 40px 12px;overflow:auto}
+.snav a{display:block;padding:7px 12px;color:var(--color-neutrals-600);text-decoration:none;border-radius:var(--borderRadius-sm);font-size:13.5px;line-height:1.4}
+.snav a:hover{background:var(--color-neutrals-100)}
+.snav a.sub{padding-left:24px}
+.snav a.sel{color:var(--color-secondary-500);font-weight:var(--font-weight-medium);background:var(--color-secondary-50)}
+.snav a.grp{display:flex;justify-content:space-between;align-items:center}
+.rmain{padding:28px 32px 56px;min-width:0}
+.rwrap{max-width:1060px;margin:0 auto}
+.back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;cursor:pointer;color:var(--color-neutrals-900);font-weight:var(--font-weight-medium);padding:4px 0;margin-bottom:12px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.rhead h1{font-size:22px;font-weight:400;font-family:var(--font-family-title)}
+.rtitle{display:inline-flex;align-items:center;gap:8px;border:0;background:none;cursor:text;padding:2px 0;border-bottom:1px dashed transparent}
+.rtitle:hover{border-bottom-color:var(--color-neutrals-300)}
+.rtitle input{font:inherit;font-size:22px;border:0;border-bottom:2px solid var(--color-secondary-500);background:transparent;outline:none;width:20ch;color:inherit}
+.locale{display:inline-flex;align-items:center;gap:20px;border:1px solid var(--color-neutrals-200);border-radius:var(--borderRadius-md);padding:6px 12px;color:var(--color-neutrals-500);background:#fff}
+.rcard{background:#fff;padding:28px 28px 24px;border-radius:var(--borderRadius-sm)}
+.sec{margin-bottom:40px}
+.sec-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:15px}
+.sec-h .opt{color:var(--color-neutrals-500)}
+.badge{background:var(--color-neutrals-100);color:var(--color-neutrals-600);font-size:11px;font-weight:600;letter-spacing:.05em;padding:2px 8px;border-radius:var(--borderRadius-sm);text-transform:uppercase}
+.editor{border:1px solid var(--color-neutrals-300);border-radius:var(--borderRadius-md);overflow:hidden}
+.tb{display:flex;align-items:center;gap:2px;padding:8px 10px;border-bottom:1px solid var(--color-neutrals-200);flex-wrap:wrap}
+.tb button{width:28px;height:28px;border:0;background:none;border-radius:var(--borderRadius-sm);display:grid;place-items:center;color:var(--color-neutrals-900);cursor:pointer}
+.tb button:hover{background:var(--color-neutrals-100)}
+.tb .sep{width:1px;height:18px;background:var(--color-neutrals-200);margin:0 6px}
+.ed{min-height:150px;padding:14px 16px;outline:none}
+.ed:empty::before{content:attr(data-ph);color:var(--color-neutrals-500)}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tbl{border:1px solid var(--color-neutrals-200);width:100%;border-collapse:collapse;table-layout:fixed}
+.tbl th{font-size:12.5px;letter-spacing:.02em;text-align:left;color:var(--color-neutrals-600);padding:16px 12px;font-weight:600;border-bottom:1px solid var(--color-neutrals-200)}
+.tbl th.c,.tbl td.c{text-align:center}
+.tbl td{padding:0 12px;height:58px;color:var(--color-neutrals-600);border-bottom:1px solid var(--color-neutrals-200);font-size:13px}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .gc{width:44px;padding-right:0;color:var(--color-neutrals-900)}
+.tbl td .ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* SystemMessage (PDS): info, error, success */
+.sysmsg{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--borderRadius-md);border:1px solid;border-left-width:4px}
+.sysmsg .ic{flex:none;margin-top:1px}
+.sysmsg .t{font-weight:var(--font-weight-semibold)}
+.sysmsg .d{margin-top:2px;color:var(--color-neutrals-900)}
+.sysmsg ul{margin:6px 0 0;padding-left:18px}
+.sysmsg.info{background:var(--color-secondary-50);border-color:#bdb9f0;border-left-color:var(--color-secondary-500)}
+.sysmsg.info .ic{color:var(--color-secondary-500)}
+.sysmsg.error{background:var(--color-error-50);border-color:#f0b9c1;border-left-color:var(--color-error-500)}
+.sysmsg.error .ic{color:var(--color-error-500)}
+.sysmsg.success{background:var(--color-success-50);border-color:#b3dcc6;border-left-color:var(--color-success-500)}
+.sysmsg.success .ic{color:var(--color-success-500)}
+.sysmsg a{color:inherit;font-weight:var(--font-weight-medium)}
+
+.rfoot{display:flex;justify-content:flex-end;gap:12px;margin-top:8px}
+
+/* Snackbar */
+#snack{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1d2130;color:#fff;padding:12px 20px;border-radius:var(--borderRadius-md);box-shadow:var(--shadow-3);opacity:0;pointer-events:none;transition:.25s;z-index:200;display:flex;align-items:center;gap:10px}
+#snack.show{opacity:1;transform:translate(-50%,0)}
+
+/* Modal (PDS Modal, xlarge) */
+#overlay{position:fixed;inset:0;background:rgba(20,24,40,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{background:#fff;width:min(980px,100%);max-height:calc(100vh - 48px);border-radius:var(--borderRadius-lg);box-shadow:var(--shadow-5);display:flex;flex-direction:column}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-bottom:1px solid var(--color-neutrals-200)}
+.dlg-h h2{font-size:17px;font-weight:var(--font-weight-semibold);display:flex;align-items:center;gap:10px}
+.iconbtn{width:36px;height:36px;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--color-neutrals-900)}
+.iconbtn:hover{background:var(--color-neutrals-100)}
+.dlg-b{padding:20px 24px;overflow:auto;background:var(--color-neutrals-50)}
+.dlg-f{padding:14px 24px;border-top:1px solid var(--color-neutrals-200);display:flex;justify-content:flex-end}
+.dlg-b .sysmsg{margin-bottom:16px}
+
+/* Candidate pages */
+#candidate{background:#fff;min-height:calc(100vh - 52px)}
+.chead{height:62px;display:flex;align-items:center;padding:0 clamp(16px,10vw,188px);box-shadow:0 1px 6px rgba(20,24,40,.08);position:relative;z-index:2;background:#fff}
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:560px}
+.hero-l{display:flex;flex-direction:column;justify-content:center;padding:40px clamp(16px,10vw,188px);gap:16px}
+.hero-l h1{font-size:clamp(26px,3vw,36px);line-height:1.35;font-weight:600;font-family:var(--font-family-title)}
+.meta{display:flex;align-items:center;gap:10px;color:var(--color-neutrals-900)}
+.hero-r{background:linear-gradient(135deg,#2d2a8f 0%,#3d36c8 45%,#3f6962 100%);position:relative;overflow:hidden;min-height:260px}
+.hero-r i{position:absolute;border-radius:50%;background:rgba(255,255,255,.1)}
+.hero-r i:nth-child(1){width:420px;height:420px;right:-90px;top:-80px}
+.hero-r i:nth-child(2){width:260px;height:260px;left:-60px;bottom:-60px;background:rgba(255,255,255,.08)}
+.hero-r i:nth-child(3){width:140px;height:140px;right:22%;bottom:18%;background:rgba(255,255,255,.14)}
+.hero-r span{position:absolute;left:24px;bottom:18px;color:rgba(255,255,255,.75);font-size:12px}
+.below{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:36px;padding:0 clamp(16px,10vw,188px) 64px}
+.below h2{font-size:26px;font-weight:600;margin:8px 0 12px}
+.below p{line-height:1.8}
+.cd{border:1px solid var(--color-neutrals-200);padding:22px 28px;margin-top:-1px;height:max-content}
+.cd h3{font-size:16px;font-weight:600;margin-bottom:12px}
+.cd .row{display:flex;justify-content:space-between;text-align:center}
+.cd .row div{flex:1;border-left:1px solid var(--color-neutrals-200)}
+.cd .row div:first-child{border-left:0}
+.cd b{display:block;font-size:30px;font-weight:500;color:var(--color-secondary-500);line-height:1.2}
+.cd small{color:var(--color-neutrals-600)}
+
+.regwrap{max-width:780px;margin:0 auto;padding:28px 16px 72px}
+.regwrap>h1{font-size:26px;font-weight:600;margin:8px 0 4px;line-height:1.35}
+.regwrap>.sub{color:var(--color-neutrals-600);margin-bottom:20px}
+.fcard{background:#fff;border:1px solid var(--color-neutrals-200);border-radius:var(--borderRadius-lg);padding:28px;box-shadow:var(--shadow-1)}
+.legend{color:var(--color-neutrals-600);font-size:12.5px;margin-bottom:16px}
+.instr{margin-bottom:20px;padding:14px 16px;background:var(--color-neutrals-50);border-radius:var(--borderRadius-md)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px 20px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-weight:var(--font-weight-medium)}
+.star{color:var(--color-error-500);margin-left:2px}
+.inp{height:40px;border:1px solid var(--color-neutrals-300);border-radius:var(--borderRadius-md);padding:0 12px;background:#fff;width:100%}
+select.inp{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a6072' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:36px}
+.inp:hover{border-color:var(--color-neutrals-500)}
+.inp:focus-visible{outline:2px solid var(--color-secondary-500);outline-offset:0;border-color:var(--color-secondary-500)}
+.helper{font-size:12.5px;color:var(--color-neutrals-600)}
+.err{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--color-error-500);font-weight:var(--font-weight-medium);margin-top:4px}
+.err svg{flex:none;margin-top:2px}
+.field.bad .inp{border-color:var(--color-error-500);background-color:var(--color-error-50)}
+
+.consent{margin-top:36px;border-top:1px solid var(--color-neutrals-200);padding-top:24px}
+.consent>h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.consent>.sub{color:var(--color-neutrals-600);margin-bottom:12px;font-size:13px}
+fieldset.cs{border:1px solid transparent;border-radius:var(--borderRadius-md);margin:0 0 8px;padding:14px 14px 16px;min-width:0}
+fieldset.cs legend{font-weight:var(--font-weight-semibold);font-size:13.5px;padding:0 4px;margin-left:-4px;color:var(--color-neutrals-900)}
+fieldset.cs.bad{border-color:var(--color-error-500);background:var(--color-error-50)}
+.cs p{margin-bottom:10px}
+.cs ul{margin:0 0 10px;padding-left:22px}
+.cs li{margin-bottom:4px}
+.cs .body{line-height:1.6;font-size:13.5px}
+.crow{display:flex;gap:12px;align-items:flex-start;cursor:pointer;line-height:1.6;font-size:13.5px;margin-bottom:10px}
+.crow:last-of-type{margin-bottom:0}
+.crow input{appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--color-neutrals-600);border-radius:var(--borderRadius-sm);background:#fff;display:grid;place-items:center;cursor:pointer}
+.crow input[type=radio]{border-radius:50%}
+.crow input:checked{background:var(--color-primary-500);border-color:var(--color-primary-500)}
+.crow input[type=checkbox]:checked::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.crow input[type=radio]:checked{background:#fff;box-shadow:inset 0 0 0 3px #fff;background:var(--color-primary-500)}
+fieldset.bad .crow input{border-color:var(--color-error-500)}
+.radios{display:flex;gap:36px;margin-top:6px}
+.radios .crow{margin:0;align-items:center}
+.radios .crow input{margin:0}
+.cs .indent{margin-left:32px;margin-top:8px}
+.subm{margin-top:28px;display:flex;flex-direction:column;gap:16px;align-items:stretch}
+.subm .btn{align-self:flex-end;min-width:200px}
+.preview-mode input,.preview-mode select,.preview-mode a,.preview-mode label{pointer-events:none}
+.done{max-width:640px;margin:56px auto;padding:0 16px;display:flex;flex-direction:column;gap:20px}
+.done h1{font-size:26px;font-weight:600}
+.recap{border:1px solid var(--color-neutrals-200);border-radius:var(--borderRadius-md);padding:16px 20px}
+.recap h2{font-size:14px;font-weight:600;margin-bottom:8px}
+.recap dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 16px}
+.recap dd{margin:0;font-weight:var(--font-weight-medium);text-align:right}
+.recap dt{color:var(--color-neutrals-600)}
+
+@media (max-width:1000px){
+  #recruiter{grid-template-columns:60px minmax(0,1fr)}
+  .snav{display:none}
+  .hero{grid-template-columns:1fr}
+  .below{grid-template-columns:1fr}
+  .search,.tenant{display:none}
+  .tricons{margin-left:auto}
+}
+@media (max-width:640px){
+  #protobar{height:auto;flex-direction:column;align-items:stretch;padding:8px 12px;gap:8px}
+  #protobar .ttl small{display:none}
+  .protoright{justify-content:space-between}
+  #recruiter{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  .rmain{padding:16px 12px 40px}
+  .rcard{padding:16px}
+  .grid2{grid-template-columns:1fr}
+  .fcard{padding:18px 16px}
+  .cd .row b{font-size:24px}
+  .subm .btn{align-self:stretch}
+  .rhead{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div id="protobar">
+  <div class="ttl">Consent Event Registration Form<small>Prototype with sample content</small></div>
+  <div class="protoright">
+    <button type="button" id="fillBtn" hidden>Fill sample details</button>
+    <div class="seg" role="group" aria-label="Prototype view">
+      <button type="button" data-view="recruiter" aria-pressed="true">Recruiter view</button>
+      <button type="button" data-view="candidate" aria-pressed="false">Candidate view</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RECRUITER VIEW ============ -->
+<div id="recruiter">
+  <header class="topbar">
+    <div class="logo"><span class="mark" aria-hidden="true">p</span></div>
+    <div class="tenant">Phenomenal</div>
+    <div class="search" role="search"><span data-i="search" data-s="16"></span><span>Search</span></div>
+    <div class="tricons" aria-hidden="true">
+      <span class="round" data-i="plus"></span>
+      <span data-i="calendar"></span>
+      <span class="bell"><span data-i="bell"></span><b>1</b></span>
+      <span data-i="help"></span>
+      <span data-i="gear"></span>
+      <span data-i="grid"></span>
+      <span class="avatar">MM</span>
+    </div>
+  </header>
+  <nav class="rail" aria-hidden="true" id="rail"></nav>
+  <nav class="snav" aria-label="Settings" id="snav"></nav>
+
+  <main class="rmain">
+    <div class="rwrap">
+      <button type="button" class="back"><span data-i="back" data-s="16"></span>Back</button>
+      <div class="rhead">
+        <h1><button type="button" class="rtitle" id="rtitle" aria-label="Form name. Select to edit."><span id="rtitleText">Untitled Form</span></button></h1>
+        <div class="locale" aria-label="Locale: US - English"><span>US - English (e...</span><span data-i="chev" data-s="14"></span></div>
+      </div>
+
+      <div class="rcard">
+        <section class="sec" aria-labelledby="h-instr">
+          <div class="sec-h"><h2 id="h-instr" style="font-size:15px;font-weight:400">Instructions<span class="opt"> (Optional)</span></h2><span class="badge">EN (US)</span></div>
+          <div class="editor">
+            <div class="tb" role="toolbar" aria-label="Text formatting" id="tb"></div>
+            <div class="ed" id="instr" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Registration instructions" data-ph="Add Registration Instructions..."></div>
+          </div>
+        </section>
+
+        <section class="sec" aria-labelledby="h-fields">
+          <div class="fh"><h2 id="h-fields" style="font-size:15px;font-weight:400">Fields</h2><button type="button" class="btn-text">+ Add New Field</button></div>
+          <table class="tbl">
+            <colgroup><col style="width:44px"><col style="width:29%"><col style="width:29%"><col style="width:20%"><col></colgroup>
+          <thead><tr><th class="gc"><span class="sr-only">Reorder</span></th><th>Field Name</th><th>Display Name</th><th>HINT TEXT</th><th class="c">MANDATORY</th></tr></thead>
+            <tbody id="ftbody"></tbody>
+          </table>
+        </section>
+
+        <section class="sec" aria-labelledby="h-dc" style="margin-bottom:28px">
+          <div class="sec-h"><h2 id="h-dc" style="font-size:15px;font-weight:400">Disclaimer &amp; Consent</h2></div>
+          <div class="sysmsg info" role="note" id="callout">
+            <span class="ic" data-i="info" data-s="22"></span>
+            <div>
+              <p class="t">Privacy statements will appear here</p>
+              <p class="d">The privacy statements set up by your privacy admin will appear in this section of the registration form. Select Preview to see how candidates will see them.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="rfoot">
+          <button type="button" class="btn btn-secondary" id="previewBtn" aria-haspopup="dialog">Preview</button>
+          <button type="button" class="btn btn-primary" id="saveBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ CANDIDATE VIEW ============ -->
+<div id="candidate" hidden></div>
+
+<!-- ============ PREVIEW MODAL ============ -->
+<div id="overlay" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" id="dlg">
+    <div class="dlg-h">
+      <h2 id="dlgTitle">Registration form preview</h2>
+      <button type="button" class="iconbtn" id="dlgX" aria-label="Close preview" title="Close"><span data-i="close"></span></button>
+    </div>
+    <div class="dlg-b" id="dlgBody"></div>
+    <div class="dlg-f"><button type="button" class="btn btn-primary" id="dlgClose">Close preview</button></div>
+  </div>
+</div>
+
+<div id="snack" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- icons ---------- */
+const P={
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/>',
+ ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ chev:'<path d="M6 9l6 6 6-6"/>', back:'<path d="M15 6l-6 6 6 6"/>',
+ grip:'<path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01" stroke-width="3"/>',
+ search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+ grid:'<path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="3"/>',
+ bold:'<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>',
+ italic:'<path d="M10 5h8M6 19h8M15 5l-6 14"/>', underline:'<path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/>',
+ strike:'<path d="M5 12h14M16 7a4 4 0 0 0-4-2c-2.5 0-4 1.3-4 3s1.5 2.3 4 3M8 17a4 4 0 0 0 4 2c2.5 0 4-1.2 4-3"/>',
+ color:'<path d="M6 19l6-14 6 14M8.5 14h7"/>', align:'<path d="M4 6h16M4 12h10M4 18h14"/>',
+ ol:'<path d="M10 6h10M10 12h10M10 18h10M4 5h1v4M4 11h2l-2 3h2M4 17h2v1H4v1h2"/>',
+ ul:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.5"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',
+ film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ dash:'<circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+ monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ idcard:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 17c.5-2 5.5-2 6 0M15 9h3M15 13h3"/>',
+ list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ mega:'<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a4 4 0 0 1 0 6"/>',
+ msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+ users:'<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 15a5 5 0 0 1 6 5"/>',
+ org:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ task:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12.5l3 3 5-6"/>',
+ diamond:'<path d="M12 3l9 9-9 9-9-9z"/>', chat:'<circle cx="12" cy="12" r="9"/><path d="M8 13l2 2 5-5"/>'
+};
+const ico=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]}</svg>`;
+const hydrate=root=>root.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=ico(e.dataset.i,+e.dataset.s||20)});
+
+/* ---------- content (single source for recruiter preview and candidate view) ---------- */
+const EVENT={name:'Careers Open House',loc:'Orlando, Florida, United States',
+  when:'Friday, Jan 22 2027 9:00 AM - Friday, Jan 22 2027 4:00 PM',start:new Date(2027,0,22,9,0,0)};
+
+// Field set carried over from the Revised Registration Form Make file.
+const FIELDS=[
+ {id:'first',name:'First Name',display:'First Name',hint:'',mandatory:true,type:'text',locked:true},
+ {id:'last',name:'Last Name',display:'Last Name',hint:'',mandatory:true,type:'text',locked:true},
+ {id:'email',name:'Email Address',display:'Email Address',hint:'',mandatory:true,type:'email',locked:true},
+ {id:'tshirt',name:'T Shirt Size',display:'T Shirt Size',hint:'',mandatory:false,type:'select',options:['XS','S','M','L','XL','2XL']},
+ {id:'photo',name:'Photo_Release',display:'Photo_Release',hint:'Photo_Release',mandatory:false,type:'text'},
+ {id:'diet',name:'Dietary Menu- Gov Affairs Council',display:'Dietary Menu- Gov Affairs Council',hint:'Please choose one',mandatory:true,type:'select',options:['No restrictions','Vegetarian','Vegan','Gluten-free']},
+ {id:'country',name:'Country Codeq',display:'Country Codeq',hint:'Country Code',mandatory:false,type:'text'}
+];
+
+// Privacy statements set up by the privacy admin. Sample text.
+// "required" decides what blocks submission. All four subsections are required ; set false to make one optional.
+const L=t=>`<a class="link" href="#" data-proto-link>${t}</a>`;
+const PRIVACY=[
+ {key:'data',heading:'Data Processing',kind:'check',required:true,
+  lead:`Yes, I consent to the processing of my personal information by the Example Company Group, submitted as part of my account creation and/or job application. For details about how we process your personal information, see our ${L('Privacy Policy')}.`,
+  err:'Check this box to give your consent. You need it to complete your registration.',recap:'Consented'},
+ {key:'future',heading:'Future Opportunities',kind:'check',required:true,
+  lead:'By checking this box, you consent to the use of your personal information associated with your job applicant profile in connection with additional job and career opportunities across the Example Company Group, including to communicate with you about them.',
+  more:`<p>You consent:</p><ul><li>to the sharing of your personal information within the Example Company Group for use in connection with additional job and career opportunities, including those outside of your territory; and</li><li>to receive information from and on behalf of the Example Company Group regarding these opportunities via email.</li></ul><p>You may withdraw your consent at any time by submitting a request through Example Company Careers Support here ${L('Submit a request – Example Company Careers Support')}. You may also unsubscribe to email communication by clicking “unsubscribe” in any of our emails. For more information about how Example Company processes your personal information, please see our ${L('Privacy Policy')}, and the extent applicable, ${L('California Notice of Collection')}, ${L('UK &amp; EU Privacy Rights')} or any other territory specific privacy notices or disclosures you may have received. Please note that by electing to the use and sharing of your personal information in connection with future job opportunities here, you are not enrolling to receive company news updates, information about our talent communities, or other marketing communications.</p>`,
+  err:'Check this box to give your consent. You need it to complete your registration.',recap:'Consented'},
+ {key:'marketing',heading:'Recruitment Marketing',kind:'radio',required:true,err:'Select Yes or No to continue. You need to answer to complete your registration.',
+  intro:`<p>Would you like to receive company news updates, information about our talent communities and job opportunities based on your interests via email?</p><p>By selecting “yes” below, you consent to the sharing of your personal information with the Example Company Group to receive company news updates, information about our talent communities and job opportunities based on the interests you have selected on this form to the email address you provided. You may withdraw your consent at any time. For more information about how Example Company processes your personal information, please see our ${L('Privacy Policy')}, and to the extent applicable, ${L('California Notice of Collection')}, ${L('UK &amp; EU Privacy Rights')} or any other territory specific privacy notices or disclosures you may have received. Please note that by consenting to receive these email communications, you are not otherwise electing to the use and sharing of your personal information to be considered for future job opportunities.</p>`},
+ {key:'sms',heading:'SMS/WhatsApp Transactional',kind:'multi',required:true,
+  intro:`<p>Select “yes” below to receive SMS and/or WhatsApp message updates to your mobile device regarding your job application, interviews, recruiting events, event reminders, and recruiter messaging relating to your job application from or on behalf of the entity within The Example Company Group you applied to or engaged with, through each applicable method of communication below. You may withdraw your consent at any time. For more information about how Example Company processes your personal information, please see our ${L('Privacy Policy')}, and to the extent applicable ${L('California Notice of Collection')}, ${L('UK &amp; EU Privacy Rights')} or any other territory specific privacy notices or disclosures you may have received.</p>`,
+  items:[
+   {key:'sms',short:'SMS',err:'Check this box to continue. You need it to complete your registration.',label:`Yes, I would like to receive SMS messages regarding my job application, interviews, recruiting events, event reminders and recruiter messaging to the mobile phone number associated with my job applicant profile. The Example Company Group and our service providers may send periodic messages. Message and data rates may apply. I may reply STOP at any time to cancel, and HELP for help. I also agree to the ${L('Terms of Use')}.`,recap:'Opted in'},
+   {key:'wa',short:'WhatsApp',err:'Check this box to continue. You need it to complete your registration.',label:'Yes, I would like to receive messages regarding my job application, interviews, recruiting events, event reminders and recruiter messaging via WhatsApp using the mobile phone number associated with my job applicant profile.',recap:'Opted in'}]}
+];
+
+/* ---------- state ---------- */
+const S={view:'recruiter',cand:'landing',title:'Untitled Form',instr:'',v:{},c:{data:false,future:false,marketing:'',sms:false,wa:false},busy:false};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- shared form markup ---------- */
+function consentHTML(p){
+  return `<section class="consent" aria-labelledby="${p}dc-h">
+    <h2 id="${p}dc-h">Disclaimer &amp; Consent</h2>
+    <p class="sub">${PRIVACY.some(x=>x.required)?'Items marked with * are required to complete your registration.':''}</p>
+    ${PRIVACY.map(x=>{
+      const id=`${p}${x.key}`;
+      if(x.kind==='check') return `<fieldset class="cs" data-cs="${x.key}" id="${id}-set">
+        <legend>${x.heading}${x.required?'<span class="star" aria-hidden="true">*</span>':''}</legend>
+        <label class="crow"><input type="checkbox" id="${id}" data-c="${x.key}" ${S.c[x.key]?'checked':''} ${x.required?'required aria-required="true"':''} aria-describedby="${id}-more ${id}-err">
+          <span>${x.required?'<span class="star" aria-hidden="true">* </span><span class="sr-only">Required. </span>':''}${x.lead}</span></label>
+        ${x.more?`<div class="body indent" id="${id}-more">${x.more}</div>`:`<span id="${id}-more" hidden></span>`}
+        <p class="err" id="${id}-err" hidden>${ico('alert',16)}<span>${x.err}</span></p></fieldset>`;
+      const star=x.required?'<span class="star" aria-hidden="true">*</span>':'';
+      const rstar=x.required?'<span class="star" aria-hidden="true">* </span><span class="sr-only">Required. </span>':'';
+      if(x.kind==='radio') return `<fieldset class="cs" data-cs="${x.key}" id="${id}-set">
+        <legend>${x.heading}${star}</legend><div class="body">${x.intro}</div>
+        <div class="radios"><label class="crow"><input type="radio" id="${id}-yes" name="${id}" value="yes" data-c="${x.key}" ${S.c[x.key]==='yes'?'checked':''} ${x.required?'required aria-required="true"':''} aria-describedby="${id}-err">Yes</label>
+        <label class="crow"><input type="radio" id="${id}-no" name="${id}" value="no" data-c="${x.key}" ${S.c[x.key]==='no'?'checked':''} aria-describedby="${id}-err">No</label></div>
+        <p class="err" id="${id}-err" hidden>${ico('alert',16)}<span>${x.err}</span></p></fieldset>`;
+      return `<fieldset class="cs" data-cs="${x.key}" id="${id}-set"><legend>${x.heading}${star}</legend><div class="body">${x.intro}</div>
+        ${x.items.map(i=>`<label class="crow"><input type="checkbox" id="${p}${i.key}" data-c="${i.key}" ${S.c[i.key]?'checked':''} ${x.required?'required aria-required="true"':''} aria-describedby="${p}${i.key}-err"><span>${rstar}${i.label}</span></label>
+        <p class="err indent" id="${p}${i.key}-err" hidden>${ico('alert',16)}<span>${i.err}</span></p>`).join('')}</fieldset>`;
+    }).join('')}
+  </section>`;
+}
+function fieldHTML(f,p){
+  const id=`${p}f-${f.id}`, val=esc(S.v[f.id]||'');
+  const ctl=f.type==='select'
+    ? `<select class="inp" id="${id}" data-f="${f.id}" ${f.mandatory?'required aria-required="true"':''} aria-describedby="${id}-h ${id}-e"><option value="">Select</option>${f.options.map(o=>`<option ${S.v[f.id]===o?'selected':''}>${o}</option>`).join('')}</select>`
+    : `<input class="inp" id="${id}" data-f="${f.id}" type="${f.type}" value="${val}" ${f.mandatory?'required aria-required="true"':''} ${f.id==='email'?'autocomplete="email"':''} aria-describedby="${id}-h ${id}-e">`;
+  const helper=f.hint||(f.mandatory?'Required':'');
+  return `<div class="field" data-field="${f.id}"><label for="${id}">${esc(f.display)}${f.mandatory?'<span class="star" aria-hidden="true">*</span>':''}</label>${ctl}
+    <p class="helper" id="${id}-h">${esc(helper)}</p><p class="err" id="${id}-e" hidden></p></div>`;
+}
+function formHTML(p,mode){
+  return `<div class="fcard ${mode==='preview'?'preview-mode':''}">
+    <p class="legend"><span class="star" aria-hidden="true">*</span> Required field</p>
+    ${S.instr?`<div class="instr">${S.instr}</div>`:''}
+    <div class="grid2">${FIELDS.map(f=>fieldHTML(f,p)).join('')}</div>
+    ${consentHTML(p)}
+    <div class="subm">
+      <div class="sysmsg error" role="alert" id="${p}summary" hidden></div>
+      <button type="${mode==='preview'?'button':'submit'}" class="btn btn-primary" id="${p}submit" ${mode==='preview'?'disabled tabindex="-1"':''}>Submit registration</button>
+    </div></div>`;
+}
+
+/* ---------- recruiter view ---------- */
+const RAIL=['dash','brief','monitor','user','idcard','calendar','list','mega','msg','calendar','users','org','shield','folder','task','diamond','chat'];
+document.getElementById('rail').innerHTML=RAIL.map((n,i)=>`<span class="${i===5?'on':''}">${ico(n)}</span>`).join('');
+const NAV=[['Feature Flags'],['Engineering Flags'],['Feature Flags (For Partners)'],['My Account'],['Agencies'],['Application Fields'],['Branding'],['Candidate Fields'],['Candidate Rejected Reasons'],['Company Watchlist'],['Cronofy Settings'],['Days Open Settings'],['Default Templates'],['Email Management'],['E-signature Document Templates'],
+ ['Events','grp'],['Evaluation Forms For Events','sub'],['Event Registration Forms','sub sel'],['Events Pre-Screening Questionnaire','sub'],['Events Settings','sub'],['Phenom Video','sub'],['University Profiles','sub'],['Fields Management','grp'],['Candidate Fields Grouping','sub']];
+document.getElementById('snav').innerHTML=NAV.map(([t,c])=>`<a href="#" class="${c||''}" ${c&&c.includes('sel')?'aria-current="page"':''}>${t}${c==='grp'?ico('chev',14).replace('<svg','<svg style="transform:rotate(180deg)"'):''}</a>`).join('');
+document.getElementById('ftbody').innerHTML=FIELDS.map(f=>`<tr><td class="gc">${f.locked?'':ico('grip',18)}</td><td><div class="ell">${esc(f.name)}</div></td><td><div class="ell">${esc(f.display)}</div></td><td>${f.hint?esc(f.hint):'-'}</td><td class="c">${f.mandatory?ico('check',16):''}</td></tr>`).join('');
+document.getElementById('tb').innerHTML=[['bold','Bold','bold'],['italic','Italic','italic'],['underline','Underline','underline'],['strike','Strikethrough','strikeThrough'],'|',['color','Text color'],['align','Align left','justifyLeft'],'|',['ol','Numbered list','insertOrderedList'],['ul','Bulleted list','insertUnorderedList'],['link','Insert link'],'|',['image','Insert image'],['film','Insert video']]
+ .map(b=>b==='|'?'<span class="sep"></span>':`<button type="button" aria-label="${b[1]}" title="${b[1]}" ${b[2]?`data-cmd="${b[2]}"`:''}>${ico(b[0],16)}</button>`).join('');
+document.getElementById('tb').addEventListener('mousedown',e=>{const b=e.target.closest('[data-cmd]');if(b){e.preventDefault();document.execCommand(b.dataset.cmd)}});
+document.getElementById('instr').addEventListener('input',e=>{S.instr=e.target.innerHTML.replace(/^<br>$/,'')});
+
+// editable form name
+const rt=document.getElementById('rtitle');
+rt.addEventListener('click',()=>{
+  const inp=document.createElement('input');inp.value=S.title;inp.setAttribute('aria-label','Form name');
+  rt.replaceWith(inp);inp.focus();inp.select();
+  const done=()=>{S.title=inp.value.trim()||'Untitled Form';document.getElementById('rtitleText').textContent=S.title;inp.replaceWith(rt)};
+  inp.addEventListener('blur',done);inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value=S.title;inp.blur()}});
+});
+
+function toast(msg){const s=document.getElementById('snack');s.innerHTML=ico('ok',18)+'<span>'+esc(msg)+'</span>';s.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>s.classList.remove('show'),2400)}
+document.getElementById('saveBtn').addEventListener('click',()=>toast('Registration form saved'));
+
+/* preview modal */
+let lastFocus=null;
+function openPreview(){
+  lastFocus=document.activeElement;
+  document.getElementById('dlgTitle').textContent=`Preview: ${S.title}`;
+  document.getElementById('dlgBody').innerHTML=`<div class="sysmsg info" role="note">${ico('info',20).replace('<svg','<svg class="ic"')}<div><p class="t">Preview only</p><p class="d">This is how candidates will see the registration form. The Disclaimer &amp; Consent section shows the privacy statements set up by your privacy admin.</p></div></div>`+formHTML('p-','preview');
+  document.querySelectorAll('#dlgBody input,#dlgBody select,#dlgBody a').forEach(e=>e.tabIndex=-1);
+  document.getElementById('overlay').hidden=false;document.body.style.overflow='hidden';
+  document.getElementById('dlgBody').scrollTop=0;document.getElementById('dlgClose').focus();
+}
+function closePreview(){document.getElementById('overlay').hidden=true;document.body.style.overflow='';lastFocus&&lastFocus.focus()}
+document.getElementById('previewBtn').addEventListener('click',openPreview);
+document.getElementById('dlgX').addEventListener('click',closePreview);
+document.getElementById('dlgClose').addEventListener('click',closePreview);
+document.getElementById('overlay').addEventListener('mousedown',e=>{if(e.target.id==='overlay')closePreview()});
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('overlay').hidden)return;
+  if(e.key==='Escape')closePreview();
+  if(e.key==='Tab'){const f=[...document.querySelectorAll('#dlg button:not([disabled])')];const i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+});
+
+/* ---------- candidate view ---------- */
+const root=document.getElementById('candidate');
+const header=`<header class="chead"><div class="logo"><span class="mark" aria-hidden="true">p</span>phenom</div></header>`;
+function landing(){
+  root.innerHTML=`${header}<main>
+   <section class="hero"><div class="hero-l">
+     <h1>${EVENT.name}</h1>
+     <p class="meta">${ico('pin',18)}<span>${EVENT.loc}</span></p>
+     <p class="meta">${ico('calendar',18)}<span>${EVENT.when}</span></p>
+     <div><button type="button" class="btn btn-indigo" id="regBtn">Register Now</button></div></div>
+     <div class="hero-r" role="img" aria-label="Sample event banner"><i></i><i></i><i></i><span>Sample banner</span></div></section>
+   <section class="below"><div><h2>Description</h2>
+     <p>Join us for an in-person hiring and networking event. Meet recruiters and hiring managers face-to-face, learn about open roles, and register ahead of time to reserve your spot. Bring your resume or simply scan the on-site QR code for immediate profile matching and fast-track interview scheduling.</p></div>
+     <aside class="cd" aria-label="Event countdown"><h3>Event will start in</h3><div class="row" role="timer">
+       <div><b id="cdD">0</b><small>Days</small></div><div><b id="cdH">0</b><small>Hours</small></div><div><b id="cdM">0</b><small>Minutes</small></div><div><b id="cdS">0</b><small>Seconds</small></div></div></aside></section></main>`;
+  document.getElementById('regBtn').onclick=()=>{S.cand='form';renderCand();window.scrollTo(0,0)};
+  tick();
+}
+function tick(){
+  const d=document.getElementById('cdD');if(!d)return;
+  let ms=Math.max(0,EVENT.start-new Date()),s=Math.floor(ms/1000);
+  d.textContent=Math.floor(s/86400);document.getElementById('cdH').textContent=Math.floor(s%86400/3600);
+  document.getElementById('cdM').textContent=Math.floor(s%3600/60);document.getElementById('cdS').textContent=s%60;
+}
+setInterval(tick,1000);
+
+function regForm(){
+  root.innerHTML=`${header}<main class="regwrap">
+    <button type="button" class="back" id="backEvt">${ico('back',16)}Back to event</button>
+    <h1>Register for ${esc(EVENT.name)}</h1>
+    <p class="sub">${EVENT.when.split(' - ')[0]} · ${EVENT.loc}</p>
+    <form id="regForm" novalidate>${formHTML('c-','candidate')}</form></main>`;
+  document.getElementById('backEvt').onclick=()=>{S.cand='landing';renderCand();window.scrollTo(0,0)};
+  const f=document.getElementById('regForm');
+  f.addEventListener('input',onInput);f.addEventListener('change',onInput);
+  f.addEventListener('click',e=>{if(e.target.closest('[data-proto-link]'))e.preventDefault()});
+  f.addEventListener('submit',e=>{e.preventDefault();submit()});
+}
+function onInput(e){
+  const t=e.target;
+  if(t.dataset.f){S.v[t.dataset.f]=t.value;clearFieldErr(t.dataset.f)}
+  if(t.dataset.c){const k=t.dataset.c;S.c[k]=t.type==='checkbox'?t.checked:t.value;clearConsentErr(k);refreshSummary()}
+}
+const fdef=id=>FIELDS.find(f=>f.id===id);
+function fieldError(f){
+  const v=(S.v[f.id]||'').trim();
+  if(f.mandatory&&!v)return f.type==='select'?`Choose an option for ${f.display}.`:`Enter your ${f.display.toLowerCase()} to continue.`;
+  if(f.id==='email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return 'Enter a valid email address, like name@example.com.';
+  return '';
+}
+function setFieldErr(id,msg){
+  const w=document.querySelector(`[data-field="${id}"]`),e=document.getElementById(`c-f-${id}-e`),i=document.getElementById(`c-f-${id}`);
+  w.classList.toggle('bad',!!msg);i.setAttribute('aria-invalid',!!msg);e.hidden=!msg;e.innerHTML=msg?ico('alert',16)+'<span>'+msg+'</span>':'';
+}
+function clearFieldErr(id){const e=document.getElementById(`c-f-${id}-e`);if(e&&!e.hidden)setFieldErr(id,fieldError(fdef(id)));refreshSummary()}
+const units=()=>PRIVACY.filter(p=>p.required).flatMap(p=>p.kind==='multi'
+  ?p.items.map(i=>({key:i.key,label:`${p.heading} (${i.short})`,ok:!!S.c[i.key],focus:`c-${i.key}`,msg:'check the box to continue'}))
+  :[{key:p.key,label:p.heading,ok:p.kind==='radio'?!!S.c.marketing:!!S.c[p.key],focus:p.kind==='radio'?'c-marketing-yes':`c-${p.key}`,msg:p.kind==='radio'?'select Yes or No to continue':'check the box to continue'}]);
+function setConsentErr(k,on){
+  const e=document.getElementById(`c-${k}-err`);if(!e)return;
+  e.hidden=!on;
+  const set=e.closest('fieldset');set.classList.toggle('bad',!!set.querySelector('.err:not([hidden])'));
+  document.querySelectorAll(`[data-c="${k}"]`).forEach(i=>i.setAttribute('aria-invalid',on));
+}
+function clearConsentErr(k){const u=units().find(x=>x.key===k);if(u&&u.ok)setConsentErr(k,false)}
+function currentErrors(){
+  const out=[];
+  FIELDS.forEach(f=>{const m=fieldError(f);if(m)out.push({id:`c-f-${f.id}`,label:f.display,msg:m,type:'f',key:f.id})});
+  units().filter(u=>!u.ok).forEach(u=>out.push({id:u.focus,label:u.label,msg:u.msg,type:'c',key:u.key}));
+  return out;
+}
+function refreshSummary(){
+  const box=document.getElementById('c-summary');if(!box||box.hidden)return;
+  const shown=currentErrors().filter(e=>e.type==='f'?!document.getElementById(`c-f-${e.key}-e`).hidden:!document.getElementById(`c-${e.key}-err`).hidden);
+  if(!shown.length){box.hidden=true;return}
+  fillSummary(box,shown);
+}
+function fillSummary(box,errs){
+  box.hidden=false;
+  box.innerHTML=`<span class="ic">${ico('alert',22)}</span><div><p class="t">${errs.length===1?'1 item needs your attention':errs.length+' items need your attention'}</p><p class="d">Complete the following before you submit your registration.</p><ul>${errs.map(e=>`<li><a href="#${e.id}" data-jump="${e.id}">${esc(e.label)}</a>: ${esc(e.msg)}</li>`).join('')}</ul></div>`;
+  box.querySelectorAll('[data-jump]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const el=document.getElementById(a.dataset.jump);el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el.focus({preventScroll:true}),300)});
+}
+function submit(){
+  if(S.busy)return;
+  const errs=currentErrors();
+  FIELDS.forEach(f=>setFieldErr(f.id,fieldError(f)));
+  units().forEach(u=>setConsentErr(u.key,!u.ok));
+  if(errs.length){
+    fillSummary(document.getElementById('c-summary'),errs);
+    const first=document.getElementById(errs[0].id);
+    first.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>first.focus({preventScroll:true}),300);
+    return;
+  }
+  document.getElementById('c-summary').hidden=true;
+  S.busy=true;const b=document.getElementById('c-submit');b.disabled=true;b.innerHTML='<span class="spinner"></span>Submitting';
+  setTimeout(()=>{S.busy=false;S.cand='done';renderCand();window.scrollTo(0,0)},900);
+}
+function donePage(){
+  const rows=[['Data Processing',S.c.data?'Consented':'Not given'],['Future Opportunities',S.c.future?'Consented':'Not given'],
+    ['Recruitment Marketing',S.c.marketing==='yes'?'Yes':S.c.marketing==='no'?'No':'No answer'],['SMS updates',S.c.sms?'Opted in':'Not opted in'],['WhatsApp updates',S.c.wa?'Opted in':'Not opted in']];
+  root.innerHTML=`${header}<main class="done"><div class="sysmsg success" role="status"><span class="ic">${ico('ok',22)}</span><div><p class="t">You're registered</p><p class="d">We sent a confirmation to ${esc(S.v.email||'your email address')}.</p></div></div>
+    <h1>${esc(EVENT.name)}</h1><p class="meta">${ico('calendar',18)}<span>${EVENT.when}</span></p>
+    <section class="recap" aria-labelledby="rc-h"><h2 id="rc-h">Your consent choices</h2><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></section>
+    <div><button type="button" class="btn-text" id="again">Start over</button></div></main>`;
+  document.getElementById('again').onclick=()=>{S.v={};S.c={data:false,future:false,marketing:'',sms:false,wa:false};S.cand='landing';renderCand();window.scrollTo(0,0)};
+}
+function renderCand(){({landing,form:regForm,done:donePage})[S.cand]();updateProto()}
+document.getElementById('fillBtn').onclick=()=>{
+  Object.assign(S.v,{first:'Alex',last:'Rivera',email:'alex.rivera@example.com',diet:'No restrictions'});regForm();
+  toast('Sample details filled. Consent boxes left for you.');
+};
+
+/* ---------- view switching ---------- */
+function updateProto(){document.getElementById('fillBtn').hidden=!(S.view==='candidate'&&S.cand==='form')}
+function setView(v){
+  S.view=v;document.getElementById('recruiter').hidden=v!=='recruiter';document.getElementById('candidate').hidden=v!=='candidate';
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  if(v==='candidate'&&!root.innerHTML.trim())renderCand();
+  try{if(location.hash!=='#'+v+'-view')location.hash=v+'-view'}catch(e){}
+  updateProto();window.scrollTo(0,0);
+}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+hydrate(document);
+const hv=()=>location.hash==='#candidate-view'?'candidate':'recruiter';
+window.addEventListener('hashchange',()=>{if(hv()!==S.view)setView(hv())});
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()});
+setView(hv());
+</script>
+</body>
+</html>
